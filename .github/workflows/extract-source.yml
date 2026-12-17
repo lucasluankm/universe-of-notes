@@ -1,4 +1,0 @@
-name: Extract source
-on: [workflow_dispatch]
-permissions: {contents: write}
-jobs: {extract: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v4}, {run: "rm -rf _extracted; mkdir _extracted; unzip -q universe-of-notes-source.zip -d _extracted -x '__MACOSX/*'; find _extracted -maxdepth 3 | sort; shopt -s dotglob; count=$(find _extracted -mindepth 1 -maxdepth 1 | wc -l); top=$(find _extracted -mindepth 1 -maxdepth 1); if [ $count -eq 1 ] && [ -d $top ]; then mv $top/* . || true; mv $top/.[!.]* . || true; else mv _extracted/* . || true; mv _extracted/.[!.]* . || true; fi; rm -rf _extracted; rm -f universe-of-notes-source.zip; rm -rf .github/workflows/extract-source.yml; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'; git add -A; git status --short; git commit -m 'Add source code from zip [skip ci]'; git push"}]}}
