@@ -1,0 +1,4 @@
+name: Extract source
+on: [workflow_dispatch]
+permissions: {contents: write}
+jobs: {x: {runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v4}, {run: "unzip -o universe-of-notes-source.zip && rm universe-of-notes-source.zip .github/workflows/extract-source.yml && git add -A && git -c user.name=github-actions -c user.email=github-actions@github.com commit -m 'Add source code from zip [skip ci]' && git push"}]}}
