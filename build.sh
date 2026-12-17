@@ -74,7 +74,7 @@ echo "== aapt2 link (manifesto + assets) =="
   --manifest AndroidManifest.xml \
   -A assets \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 37 --version-name 2.23 \
+  --version-code 38 --version-name 2.24 \
   -o build/unsigned.apk \
   build/compiled/res.zip
 
@@ -115,7 +115,7 @@ sed -n '1,5p' build/verify.txt
 "$BT/aapt2" dump badging "$APK" > build/badging.txt
 sed -n '1,10p' build/badging.txt
 "$BT/aapt2" dump permissions "$APK"
-cp "$APK" "$OUT_DIR/UniverseOfNotes-v2.23.apk"
-ls -lh "$APK" "$OUT_DIR/UniverseOfNotes-v2.23.apk"
+cp "$APK" "$OUT_DIR/UniverseOfNotes-v2.24.apk"
+ls -lh "$APK" "$OUT_DIR/UniverseOfNotes-v2.24.apk"
 sha256sum "$APK"
 echo "OK: $APK"

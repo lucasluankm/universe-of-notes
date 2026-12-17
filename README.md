@@ -54,7 +54,10 @@ atualizar por cima preservando os dados, use sempre a mesma chave.
 
 ## Versão
 
-v2.23 — versão final limpa para o GitHub: assets pessoais viraram
-exemplos vazios, Wi-Fi de casa configurável, README sem histórico
-pessoal, auto-update pelo GitHub pronto. Instala por cima das
-versões anteriores preservando plays e conexão.
+v2.24 — ícone novo (planeta azul com anel verde de ondas sonoras),
+barra inferior só com borda na aba selecionada, layout responsivo
+para telas menores (nada corta na aba Mais/Atualizações) e crédito
+discreto em Mais. Instala por cima das versões anteriores
+preservando plays e conexão.
+
+Desenvolvido por Luke e Mirajane.

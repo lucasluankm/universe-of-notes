@@ -72,7 +72,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * "Universe of Notes" — diário musical pessoal (v2.23): Radar,
+ * "Universe of Notes" — diário musical pessoal (v2.24): Radar,
  * Biblioteca (Artistas/Álbuns/Playlists mais ouvidos, sem play),
  * Desafio só de votação, Tops, Wrapped e Histórico. O MP3 e todo
  * o controle de reprodução saíram por decisão do Lucas; quem toca
@@ -339,11 +339,17 @@ public class MainActivity extends Activity {
         coluna.setBackgroundColor(FUNDO);
         rolagem = new ScrollView(this);
         rolagem.setBackgroundColor(FUNDO);
+        // v2.24 responsivo: conteúdo nunca mais largo que a tela
+        // (palavra longa sem espaço não estica nem corta a direita).
+        rolagem.setFillViewport(true);
+        rolagem.setHorizontalScrollBarEnabled(false);
         conteudo = new LinearLayout(this);
         conteudo.setOrientation(LinearLayout.VERTICAL);
-        conteudo.setPadding(dp(16), dp(8), dp(16), dp(64));
+        conteudo.setPadding(dp(margemTelaDp()), dp(8),
+                dp(margemTelaDp()), dp(64));
         conteudo.setBackgroundColor(FUNDO);
-        rolagem.addView(conteudo);
+        rolagem.addView(conteudo,
+                new ScrollView.LayoutParams(-1, -2));
         coluna.addView(rolagem, new LinearLayout.LayoutParams(-1, 0, 1f));
         barra = new LinearLayout(this);
         barra.setOrientation(LinearLayout.HORIZONTAL);
@@ -372,7 +378,8 @@ public class MainActivity extends Activity {
         b.setText(rotulo);
         // "Biblioteca" é a palavra longa da barra: fonte um tico
         // menor para caber inteira, sem vazar (print da Muse).
-        b.setTextSize("Biblioteca".equals(rotulo) ? 14 : 16);
+        b.setTextSize("Biblioteca".equals(rotulo) ? (telaEstreita() ? 13 : 14) : 16);
+        try { b.setAutoSizeTextTypeUniformWithConfiguration(10, "Biblioteca".equals(rotulo) ? 14 : 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP); } catch (Exception ignored) { }
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setAllCaps(false); b.setSingleLine(true);
         b.setGravity(Gravity.CENTER);
@@ -382,13 +389,14 @@ public class MainActivity extends Activity {
         b.setMinHeight(0); b.setMinimumHeight(0);
         b.setStateListAnimator(null);
         boolean ativo = destino.equals(aba);
-        b.setTextColor(Color.WHITE);
+        // v2.24: só a aba selecionada tem borda; as outras, sem.
+        b.setTextColor(ativo ? Color.WHITE : Color.rgb(190,190,190));
         GradientDrawable fundo = new GradientDrawable();
         fundo.setColor(Color.rgb(5,5,5)); fundo.setCornerRadius(dp(16));
-        if (!ativo) fundo.setStroke(bordaFinaPx(), Color.WHITE);
+        if (ativo) fundo.setStroke(bordaFinaPx(), Color.WHITE);
         b.setBackground(fundo);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(56), 1f);
-        lp.setMargins(dp(4), 0, dp(4), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(telaEstreita() ? 52 : 56), 1f);
+        lp.setMargins(dp(3), 0, dp(3), 0);
         b.setLayoutParams(lp);
         b.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -422,7 +430,7 @@ public class MainActivity extends Activity {
         relogio.removeCallbacks(tocandoAgoraTick);
         tocandoAgoraBox = null;
         conteudo.removeAllViews();
-        conteudo.setPadding(dp(16), dp(8), dp(16), dp(64));
+        conteudo.setPadding(dp(margemTelaDp()), dp(8), dp(margemTelaDp()), dp(64));
         if (aba.equals("biblioteca")) mostrarBiblioteca();
         else if (aba.equals("mais")) mostrarMais();
         else mostrarRadar();
@@ -1366,6 +1374,16 @@ public class MainActivity extends Activity {
                 "Importar e ver plays exatos", "historico"));
         conteudo.addView(cardMais("⟳", "Atualizações",
                 "Correções e novidades do app", "atualizacoes"));
+        conteudo.addView(credito());
+    }
+
+    /** Crédito discreto (v2.24). */
+    private TextView credito() {
+        TextView t = texto("Desenvolvido por Luke e Mirajane",
+                12, SUAVE, false);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(18), 0, dp(6));
+        return t;
     }
 
     /** Card grande da aba Mais, igual ao print da Muse. */
@@ -1377,7 +1395,7 @@ public class MainActivity extends Activity {
         linha.setGravity(Gravity.CENTER_VERTICAL);
         TextView ico = texto(icone, 24, TEXTO, false);
         ico.setGravity(Gravity.CENTER);
-        ico.setWidth(dp(40));
+        ico.setWidth(dp(telaEstreita() ? 32 : 40));
         linha.addView(ico);
         LinearLayout textos = new LinearLayout(this);
         textos.setOrientation(LinearLayout.VERTICAL);
@@ -2976,10 +2994,22 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------ Atualizações
     private void mostrarAtualizacoes() {
         conteudo.addView(texto("Atualizações", 18, CIANO, true));
+        conteudo.addView(credito());
         conteudo.addView(secaoAtualizacaoApp());
         conteudo.addView(secaoWifiCasa());
         conteudo.addView(secaoAoVivo());
         String[][] atualizacoes = {
+            {"17/12/2026 · v2.24 — ícone planeta, barra e telas menores",
+             "Ícone novo: o planeta azul com anel verde de ondas "
+             + "sonoras no universo (a Kaori fica para outro app). "
+             + "Na barra de baixo, agora só a aba selecionada tem "
+             + "borda; as outras ficam sem. E o app ficou "
+             + "responsivo para celulares de tela menor: nada "
+             + "corta na direita na aba Mais/Atualizações, os "
+             + "textos descem de linha e as margens se ajustam. "
+             + "Crédito discreto em Mais: Desenvolvido por Luke "
+             + "e Mirajane. Atualização por cima, sem perder "
+             + "plays nem conexão."},
             {"17/12/2026 · v2.23 — versão final para o GitHub",
              "Versão limpa para publicar: nenhum dado pessoal "
              + "embutido no app (biblioteca e plays de exemplo "
@@ -4084,7 +4114,7 @@ public class MainActivity extends Activity {
     private interface AoEscolher { void escolher(String valor); }
 
     private TextView tituloTela(String titulo) {
-        TextView t = texto(titulo, 32, TEXTO, true);
+        TextView t = texto(titulo, telaEstreita() ? 28 : 32, TEXTO, true);
         t.setPadding(0, dp(8), 0, dp(2));
         return t;
     }
@@ -4105,7 +4135,7 @@ public class MainActivity extends Activity {
         fundo.setCornerRadius(dp(18));
         fundo.setStroke(Math.max(1, dp(1)), Color.rgb(52, 52, 52));
         c.setBackground(fundo);
-        c.setPadding(dp(16), dp(14), dp(16), dp(14));
+        c.setPadding(dp(telaEstreita() ? 12 : 16), dp(14), dp(telaEstreita() ? 12 : 16), dp(14));
         LinearLayout.LayoutParams lp =
                 new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, dp(6), 0, dp(6));
@@ -4222,12 +4252,23 @@ public class MainActivity extends Activity {
         if (!pedir.isEmpty())
             requestPermissions(pedir.toArray(new String[0]), 1);
     }
+    /** Largura útil em dp (v2.24 responsivo). */
+    private int larguraDp() {
+        return getResources().getConfiguration().screenWidthDp;
+    }
+    private boolean telaEstreita() { return larguraDp() < 370; }
+    private int margemTelaDp() { return telaEstreita() ? 12 : 16; }
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
     private TextView texto(String t, int tamanho, int cor, boolean negrito) {
         TextView tv = new TextView(this);
-        tv.setText(t); tv.setTextSize(tamanho); tv.setTextColor(cor);
+        tv.setText(t);
+        // Tela estreita: fonte um tico menor nos textos grandes.
+        int tam = tamanho;
+        if (telaEstreita() && tam >= 20) tam -= 2;
+        else if (telaEstreita() && tam >= 15) tam -= 1;
+        tv.setTextSize(tam); tv.setTextColor(cor);
         if (negrito) tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setPadding(0, dp(3), 0, dp(3));
         // Palavra inteira descendo de linha, sem pontinhos (v2.1).
