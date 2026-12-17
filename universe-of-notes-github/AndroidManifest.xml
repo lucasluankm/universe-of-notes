@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lucas.whatwasplaying"
+    android:versionCode="38"
+    android:versionName="2.24">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+
+    <!-- Ler o nome do Wi-Fi (casa × fora). O Android exige esta permissão
+         para entregar o SSID; o app NÃO usa GPS nem rastreia posição. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Andando × parado (detector de passos). Opcional. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!-- Resumo da noite ao acordar. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- INTERNET: capas do CDN do Spotify com cache local e, se Lucas
+         conectar (OAuth PKCE, só leitura desde a v2.18), a API
+         oficial do Spotify para a Biblioteca ao vivo. Tokens ficam
+         só neste aparelho. Nada aqui controla reprodução. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Auto-update (v2.19, padrão Piano): só para abrir o
+         instalador do sistema com o APK baixado da release do
+         GitHub (lucasluankm/universe-of-notes, ainda não
+         publicado). O Android pede a permissão ao Lucas na tela
+         dele e ele confirma cada instalação; o app nunca instala
+         nada sozinho nem em silêncio. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application
+        android:label="Universe of Notes"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+        android:allowBackup="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Volta do login do Spotify (OAuth PKCE):
+                 whatwasplaying://callback?code=... -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="whatwasplaying" android:host="callback" />
+            </intent-filter>
+        </activity>
+
+        <!-- A porta oficial para enxergar a sessão de mídia do Spotify.
+             Lucas liga em Configurações > Acesso a notificações. -->
+        <service
+            android:name=".RadarListenerService"
+            android:label="Radar local — Universe of Notes"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".ResumoNoiteReceiver"
+            android:exported="false" />
+
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="com.lucas.whatwasplaying.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
